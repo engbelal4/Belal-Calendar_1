@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التقويم الزراعي المصري</title>
+<meta name="claude:search" content="ساعة بتوقيت القاهرة مع التاريخ الميلادي والهجري والقبطي، ومحوّل بين التقاويم الثلاثة، وأمثال الشهور القبطية الزراعية. تقويم الفلاح المصري.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ea;--fg:#17291f;--card:#fff;--green:#1f6b47;--wheat:#e3b23c;--mud:#6d5540;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101c16;--fg:#e8f0e6;--card:#1a2b22;--green:#6fc597;--mud:#cdb091}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101c16;--fg:#e8f0e6;--card:#1a2b22;--green:#6fc597;--mud:#cdb091}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Tajawal,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1,h2,.big{font-family:'Reem Kufi',Tajawal,sans-serif;margin:0}
+h1{font-size:22px;color:var(--green)}h2{font-size:20px;margin-bottom:8px}
+#clock{font-size:54px;text-align:center}
+section{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.hero{border-top:8px solid var(--wheat);text-align:center}
+.date{font-size:26px;color:#fff;border-radius:12px;padding:10px;margin-top:8px}
+#greg{background:#1d5fbf}#hij{background:#0f7a4d}#copt{background:#a8324a}
+#strip{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin-top:12px}
+#strip i{height:8px;background:var(--mud);opacity:.3}#strip i.on{background:var(--wheat);opacity:1;height:14px;margin-top:-3px}
+.mud{color:var(--mud)}
+input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--mud);background:var(--card);color:var(--fg);min-width:0}
+.row{display:flex;gap:6px;margin-top:8px}.row>*{flex:1}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px;text-align:center}
+#grid button{padding:2px 0;line-height:1.2}#grid small{display:block;font-size:11px;color:var(--mud)}#grid .now{border:3px solid var(--wheat)}
+details{border-bottom:1px solid var(--mud);padding:8px 0}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<main>
+<h1>التقويم الزراعي المصري</h1>
+<div id="clock" class="big" dir="ltr"></div>
+<section class="hero">
+<div id="day" class="big"></div>
+<div id="greg" class="big date"></div>
+<div id="hij" class="big date"></div>
+<div id="copt" class="big date"></div>
+<div id="strip" aria-hidden="true"></div>
+</section>
+<section><h2>مثل الشهر</h2><div id="proverb"></div>
+</section>
+<section><h2>التقويم</h2><div class="row"><button id="prev">السابق</button><b id="mt" style="text-align:center"></b><button id="next">التالي</button></div><div id="grid"></div><p id="info" aria-live="polite"></p></section>
+<section><h2>دليل المحاصيل</h2><input id="q" placeholder="ابحث عن محصول" aria-label="ابحث عن محصول" style="width:100%;box-sizing:border-box"><div id="crops"></div><p class="mud">المواعيد منقولة عن تقارير صحفية وزراعية لتوصيات مركز البحوث الزراعية ووزارة الزراعة، وليست عن النشرات الأصلية. راجع الإرشاد الزراعي قبل الزراعة.</p></section>
+<section><h2>محوّل التاريخ</h2>
+<select id="type" aria-label="نوع التقويم" style="width:100%"><option value="g">من الميلادي</option><option value="c">من القبطي</option><option value="h">من الهجري</option></select>
+<div class="row"><input id="d" type="number" placeholder="يوم" aria-label="اليوم"><input id="m" type="number" placeholder="شهر" aria-label="الشهر"><input id="y" type="number" placeholder="سنة" aria-label="السنة"></div>
+<div class="row"><button id="go">حوّل التاريخ</button></div>
+<p id="out" aria-live="polite"></p></section>
+<section><h2>أرضي</h2>
+<input id="pn" placeholder="اسم القطعة" aria-label="اسم القطعة">
+<div class="row"><input id="pf" type="number" min="0" placeholder="فدان" aria-label="فدان"><input id="pk" type="number" min="0" max="23" placeholder="قيراط" aria-label="قيراط"><input id="ps" type="number" min="0" max="23" placeholder="سهم" aria-label="سهم"></div>
+<div class="row"><button id="padd">أضف القطعة</button></div>
+<div id="plots"></div>
+<h2 style="margin-top:16px">العمليات والتذكيرات</h2>
+<div class="row"><select id="op" aria-label="القطعة"></select><select id="ot" aria-label="نوع العملية"><option>زراعة</option><option>ري</option><option>تسميد</option><option>مكافحة</option><option>حصاد</option></select></div>
+<div class="row"><input id="od" type="date" aria-label="تاريخ العملية"><input id="on" placeholder="المحصول أو ملاحظة" aria-label="المحصول أو ملاحظة"></div>
+<div class="row"><button id="oadd">سجّل العملية</button></div>
+<p class="mud">العملية ذات التاريخ القادم تظهر كتذكير عند فتح التطبيق، ولا ترسل إشعارًا.</p>
+<div id="ops" aria-live="polite"></div>
+<details><summary>النسخ الاحتياطي</summary><textarea id="bk" rows="4" style="width:100%" aria-label="نص النسخة الاحتياطية"></textarea><div class="row"><button id="ex">أظهر النسخة</button><button id="im">استرجع من النص</button></div><p id="bm"></p></details></section>
+<section><label>تعديل الهجري (يوم) <select id="adj"><option>-2</option><option>-1</option><option selected>0</option><option>1</option><option>2</option></select></label></section>
+</main>
+<script>
+/*engine*/
+const CM=['توت','بابه','هاتور','كيهك','طوبة','أمشير','برمهات','برمودة','بشنس','بؤونة','أبيب','مسرى','النسيء'];
+const gJDN=(y,m,d)=>{const t=new Date(Date.UTC(2000,0,1));t.setUTCFullYear(y,m-1,d);return t.getTime()/864e5+2440588};
+const jDate=j=>new Date((j-2440588)*864e5);
+const cJDN=(y,m,d)=>1825029+365*(y-1)+Math.floor(y/4)+30*(m-1)+d;
+function coptic(j){const y=Math.floor((4*(j-1825030)+1463)/1461),r=j-cJDN(y,1,1);return{y,m:Math.floor(r/30)+1,d:r%30+1}}
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'});
+const hasH=HF.resolvedOptions().calendar==='islamic-umalqura';
+function hijri(j){const p={};HF.formatToParts(jDate(j)).forEach(x=>p[x.type]=parseInt(x.value));return{y:p.year,m:p.month,d:p.day}}
+/*end*/
+const PV=['توت ري ولا فوت','بابه خش واقفل الدرابة','هاتور أبو الدهب المنثور','كياك صباحك مساك، تقوم من فطورك تحضّر عشاك','طوبة تخلي الصبية كركوبة','أمشير أبو الزعابيب','برمهات روح الغيط وهات','برمودة دق العمودة','بشنس يكنس الغيط كنس','بؤونة تنشف المية من الماعونة','أبيب طباخ العنب والزبيب','مسرى تجري فيه كل ترعة عسرة','أيام النسيء تختم السنة القبطية'];
+const HM=['المحرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const $=id=>document.getElementById(id);
+let adj=0;try{adj=+localStorage.getItem('adj')||0}catch(e){}
+$('adj').value=adj;
+const cs=j=>{const c=coptic(j);return `${c.d} ${CM[c.m-1]} ${c.y} قبطي`};
+const hs=j=>{if(!hasH)return'الهجري غير مدعوم على هذا الجهاز';const h=hijri(j+adj);return `${h.d} ${HM[h.m-1]} ${h.y} هـ`};
+const gs=j=>new Intl.DateTimeFormat('ar-EG',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(jDate(j))+' م';
+const wd=j=>new Intl.DateTimeFormat('ar-EG',{timeZone:'UTC',weekday:'long'}).format(jDate(j));
+$('strip').innerHTML='<i></i>'.repeat(13);
+const CF=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function tick(){const p={};CF.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+$('clock').textContent=`${p.hour}:${p.minute}:${p.second}`;
+const j=gJDN(+p.year,+p.month,+p.day),c=coptic(j);
+$('day').textContent=wd(j);$('copt').textContent=cs(j);$('hij').textContent=hs(j);$('greg').textContent=gs(j);
+$('proverb').textContent=PV[c.m-1];[...$('strip').children].forEach((e,i)=>e.className=i===c.m-1?'on':'')}
+tick();setInterval(tick,1000);
+$('adj').onchange=e=>{adj=+e.target.value;try{localStorage.setItem('adj',adj)}catch(x){}tick()};
+$('go').onclick=()=>{const t=$('type').value,y=+$('y').value,m=+$('m').value,d=+$('d').value;let j=null;
+if(y>0&&m>0&&d>0){
+if(t==='g'){const k=gJDN(y,m,d),x=jDate(k);if(x.getUTCMonth()===m-1&&x.getUTCDate()===d)j=k}
+else if(t==='c'){const k=cJDN(y,m,d),c=coptic(k);if(c.y===y&&c.m===m&&c.d===d)j=k}
+else if(hasH){const e=Math.round(1948440+354.367*(y-1)+29.53*(m-1)+d);for(let k=e-5;k<=e+5;k++){const h=hijri(k);if(h.y===y&&h.m===m&&h.d===d){j=k-adj;break}}}}
+$('out').textContent=j===null?'التاريخ غير صحيح. راجع اليوم والشهر والسنة.':`${wd(j)}: ${gs(j)}، ${cs(j)}، ${hs(j)}`};
+const CR=[
+['القمح',[['الوجه البحري',11,15,11,30],['الوجه القبلي',11,10,11,25],['توشكى وشرق العوينات',11,1,11,15]],'https://www.anbabaldna.com/2026/10/blog-post_380.html'],
+['البرسيم متعدد الحشات',[['الموعد الأنسب',10,1,10,15]],'https://www.youm7.com/story/2024/10/2/%D8%AA%D8%B9%D8%B1%D9%81-%D8%B9%D9%84%D9%89-%D8%A3%D9%81%D8%B6%D9%84-%D9%85%D9%88%D8%B9%D8%AF-%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9-%D9%85%D8%AD%D8%B5%D9%88%D9%84-%D8%A7%D9%84%D8%A8%D8%B1%D8%B3%D9%8A%D9%85-%D9%81%D9%89-%D9%85%D8%B5%D8%B1/6726328'],
+['الذرة الشامية',[['الموعد الأنسب',5,1,5,31]],'https://www.dostor.org/5565362'],
+['الأرز',[['الموعد الأنسب',5,1,5,31]],'https://www.elaard.com/131108'],
+['القطن',[],''],['قصب السكر',[],''],['الفول البلدي',[],'']];
+const GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const planting=(m,d)=>CR.flatMap(c=>c[1].filter(r=>m*100+d>=r[1]*100+r[2]&&m*100+d<=r[3]*100+r[4]).map(r=>`${c[0]} (${r[0]})`));
+function list(){const q=$('q').value.trim();$('crops').innerHTML=CR.filter(c=>c[0].includes(q)).map(c=>`<details><summary><b>${c[0]}</b></summary>${c[1].length?c[1].map(r=>`<div>${r[0]}: من ${r[2]} ${GM[r[1]-1]} إلى ${r[4]} ${GM[r[3]-1]}</div>`).join('')+`<a href="${c[2]}" target="_blank" rel="noopener" style="color:var(--green)">المصدر</a>`:'<div>الموعد قيد التوثيق</div>'}</details>`).join('')||'لا يوجد محصول بهذا الاسم'}
+$('q').oninput=list;list();
+const t={};CF.formatToParts(new Date()).forEach(x=>t[x.type]=+x.value);let vy=t.year,vm=t.month;
+function show(d){const j=gJDN(vy,vm,d),p=planting(vm,d);$('info').textContent=`${wd(j)}: ${gs(j)}، ${hs(j)}، ${cs(j)}. ${p.length?'مواعيد الزراعة: '+p.join('، '):'لا توجد مواعيد زراعة موثقة في هذا اليوم.'}`}
+function month(){$('mt').textContent=`${GM[vm-1]} ${vy}`;$('info').textContent='';const g=$('grid');g.innerHTML=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<b>${x}</b>`).join('');
+const first=jDate(gJDN(vy,vm,1)).getUTCDay(),n=jDate(gJDN(vy,vm+1,1)-1).getUTCDate();g.insertAdjacentHTML('beforeend','<i></i>'.repeat(first));
+for(let d=1;d<=n;d++){const b=document.createElement('button');b.innerHTML=`${d}<small>${coptic(gJDN(vy,vm,d)).d}</small>`;if(vy===t.year&&vm===t.month&&d===t.day)b.className='now';b.onclick=()=>show(d);g.append(b)}}
+const move=s=>{vm+=s;if(vm<1){vm=12;vy--}if(vm>12){vm=1;vy++}month()};$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);month();show(t.day);
+let F={plots:[],ops:[]},ok=true;
+try{const s=localStorage.getItem('farm');if(s)F=JSON.parse(s)}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem('farm',JSON.stringify(F))}catch(e){$('bm').textContent='تعذر الحفظ على هذا الجهاز.';$('bk').value=JSON.stringify(F)}farm()};
+function item(box,text,del){const r=document.createElement('div');r.className='row';const s=document.createElement('span');s.textContent=text;s.style.flex=4;const b=document.createElement('button');b.textContent='حذف';b.onclick=()=>{if(b.textContent==='حذف')b.textContent='تأكيد';else del()};r.append(s,b);box.append(r)}
+function farm(){$('plots').textContent='';$('op').textContent='';
+F.plots.forEach(p=>{item($('plots'),`${p.n}: ${p.f} فدان، ${p.k} قيراط، ${p.s} سهم`,()=>{F.plots=F.plots.filter(x=>x!==p);F.ops=F.ops.filter(o=>o.p!==p.id);save()});$('op').add(new Option(p.n,p.id))});
+$('ops').textContent='';const today=gJDN(t.year,t.month,t.day);
+[...F.ops].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>{const j=gJDN(...o.d.split('-').map(Number)),p=F.plots.find(x=>x.id===o.p);item($('ops'),`${j>today?'بعد '+(j-today)+' يوم':j===today?'اليوم':'تم'}: ${o.t} في ${p?p.n:''}، ${gs(j)}، ${cs(j)}. ${o.n}`,()=>{F.ops=F.ops.filter(x=>x!==o);save()})})}
+$('padd').onclick=()=>{const n=$('pn').value.trim();if(!n){$('pn').focus();return}F.plots.push({id:String(Date.now()),n,f:+$('pf').value||0,k:+$('pk').value||0,s:+$('ps').value||0});['pn','pf','pk','ps'].forEach(i=>$(i).value='');save()};
+$('oadd').onclick=()=>{if(!$('op').value||!$('od').value){$('ops').textContent='أضف قطعة أولًا، ثم اختر تاريخ العملية.';return}F.ops.push({p:$('op').value,t:$('ot').value,d:$('od').value,n:$('on').value.trim()});$('on').value='';save()};
+$('ex').onclick=()=>{$('bk').value=JSON.stringify(F);$('bk').select();$('bm').textContent='انسخ النص واحفظه في مكان آمن.'};
+$('im').onclick=()=>{try{const x=JSON.parse($('bk').value);if(!Array.isArray(x.plots)||!Array.isArray(x.ops))throw 0;F=x;save();$('bm').textContent='تم الاسترجاع.'}catch(e){$('bm').textContent='النص غير صالح. الصق النسخة كاملة.'}};
+farm();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
